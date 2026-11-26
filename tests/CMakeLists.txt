@@ -1,8 +1,10 @@
 add_executable(kepler_test cpp/main.cpp)
-add_executable(simple_test cpp/prediction_simple.cpp)
+target_link_libraries(kepler_test PRIVATE KeplerConversions GTest::gtest_main)
 
-foreach(test_target kepler_test simple_test)
-    target_compile_features(${test_target} PRIVATE cxx_std_20)
-    target_link_libraries(${test_target} PRIVATE KeplerConversions)
-    add_test(NAME ${test_target} COMMAND ${test_target})
-endforeach()
+
+add_executable(simple_test cpp/prediction_simple.cpp)
+target_link_libraries(simple_test PRIVATE KeplerConversions)
+
+
+add_executable(test_three_functions cpp/test_three_functions.cpp)
+target_link_libraries(test_three_functions PRIVATE KeplerConversions GTest::gtest_main)

@@ -1,6 +1,5 @@
 #include "Anomalies.hpp"
 #include <cmath>
-#include <numbers>
 #include <limits>
 
 double TrueToEccentricAnomaly(double nu_0, double e) {
@@ -19,8 +18,8 @@ double PropagateMeanAnomaly(double M0, double a, double mu, double t0, double t)
 
 
 double MeanToEccentricAnomaly(double M, double e, double tol, int maxIter) {
-    constexpr double pi    = std::numbers::pi;
-    constexpr double twoPi = 2.0 * std::numbers::pi;
+    constexpr double pi    = 3.14159265358979323846;
+    constexpr double twoPi = 2.0 * pi;
 
     M = std::fmod(M, twoPi);
     if (M < 0) M += twoPi;                    // приводим M к [0, 2π)
@@ -28,8 +27,6 @@ double MeanToEccentricAnomaly(double M, double e, double tol, int maxIter) {
     double E = (M > pi) ? M - e : M + e;      // начальное приближение 
     for (int k = 0; k < maxIter; ++k) {
         double dE = (E - e * std::sin(E) - M) / (1.0 - e * std::cos(E));
-        E -= dE;
-        // относительный критерий: допуск масштабируется с величиной E
         if (std::abs(dE) <= tol * std::max(1.0, std::abs(E))) break;
     }
     return E;
