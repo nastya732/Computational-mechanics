@@ -22,5 +22,5 @@ Cartesian KeplerToRV(const KeplerElements& kep, const double mu) {
     const Eigen::Vector3d r = rot * r_orb;
     const Eigen::Vector3d v = rot * v_orb;
 
-    return {.v = v, .r = r};
+    return {.r = r, .v = v};     
 }

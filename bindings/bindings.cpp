@@ -1,6 +1,7 @@
 #include <nanobind/eigen/dense.h>
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/string.h>
+#include <nanobind/stl/vector.h>
 
 #include <iomanip>
 #include <sstream>
@@ -8,9 +9,11 @@
 
 #include "Anomalies.hpp"
 #include "KeplerToRV.hpp"
+#include "NumericalPropagation.hpp"
 #include "OrbitalCoordinates.hpp"
 #include "OrbitalPrediction.hpp"
 #include "RVToKepler.hpp"
+#include "ZonalGravity.hpp"
 
 namespace nb = nanobind;
 using namespace nb::literals;
@@ -28,8 +31,8 @@ std::string FormatKeplerElements(const KeplerElements& k) {
 std::string FormatCartesian(const Cartesian& s) {
     std::ostringstream out;
     out << std::setprecision(12)
-        << "Cartesian(v=[" << s.v.x() << ", " << s.v.y() << ", " << s.v.z()
-        << "], r=[" << s.r.x() << ", " << s.r.y() << ", " << s.r.z() << "])";
+        << "Cartesian(r=[" << s.r.x() << ", " << s.r.y() << ", " << s.r.z()
+        << "], v=[" << s.v.x() << ", " << s.v.y() << ", " << s.v.z() << "])";
     return out.str();
 }
 
@@ -37,7 +40,7 @@ std::string FormatCartesian(const Cartesian& s) {
 
 // Имя модуля = имя проекта в CMake (project(Kepler))
 NB_MODULE(Kepler, m) {
-    m.doc() = "Kepler elements <-> Cartesian state and orbit prediction";
+    m.doc() = "Kepler elements <-> Cartesian state, orbit prediction, J2 perturbed motion";
 
     // ------------------------------------------------------------------ типы
     nb::class_<KeplerElements>(m, "KeplerElements")
@@ -56,19 +59,19 @@ NB_MODULE(Kepler, m) {
         .def_rw("nu", &KeplerElements::nu)
         .def("__repr__", &FormatKeplerElements);
 
-    // Порядок аргументов (v, r) такой же, как порядок полей в struct Cartesian.
+    // Порядок аргументов (r, v) такой же, как порядок полей в struct Cartesian.
     // Надёжнее вызывать по именам: Cartesian(r=..., v=...)
     nb::class_<Cartesian>(m, "Cartesian")
         .def(nb::init<>())
         .def("__init__",
-             [](Cartesian* self, const Eigen::Vector3d& v, const Eigen::Vector3d& r) {
+             [](Cartesian* self, const Eigen::Vector3d& r, const Eigen::Vector3d& v) {
                  new (self) Cartesian();
-                 self->v = v;
                  self->r = r;
+                 self->v = v;
              },
-             "v"_a, "r"_a)
-        .def_rw("v", &Cartesian::v)
+             "r"_a, "v"_a)
         .def_rw("r", &Cartesian::r)
+        .def_rw("v", &Cartesian::v)
         .def("__repr__", &FormatCartesian);
 
     // ----------------------------------------------- функции (имена как в C++)
@@ -83,4 +86,20 @@ NB_MODULE(Kepler, m) {
     m.def("MeanToEccentricAnomaly", &MeanToEccentricAnomaly,
           "M"_a, "e"_a, "tol"_a = 1e-12, "maxIter"_a = 50);
     m.def("EccentricToTrueAnomaly", &EccentricToTrueAnomaly, "E"_a, "e"_a);
+
+    // ------------------------------------------------------- возмущённое движение (J2)
+    m.def("PotentialJ2", &PotentialJ2, "r"_a, "mu"_a, "J2"_a, "Re"_a);
+    m.def("AccelerationJ2", &AccelerationJ2, "r"_a, "mu"_a, "J2"_a, "Re"_a);
+
+    // Результат интегрирования: поля только для чтения, списки приходят как обычные списки Python
+    nb::class_<TrajectoryData>(m, "TrajectoryData")
+        .def_ro("time", &TrajectoryData::time)
+        .def_ro("positions", &TrajectoryData::positions)
+        .def_ro("velocities", &TrajectoryData::velocities)
+        .def_ro("elements", &TrajectoryData::elements)
+        .def_ro("energy", &TrajectoryData::energy);
+
+    // J2 и Re задаются из Python при каждом вызове
+    m.def("IntegrateJ2", &IntegrateJ2,
+          "state0"_a, "dt"_a, "num_orbits"_a, "mu"_a, "J2"_a, "Re"_a);
 }

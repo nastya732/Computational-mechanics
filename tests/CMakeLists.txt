@@ -8,3 +8,8 @@ target_link_libraries(simple_test PRIVATE KeplerConversions)
 
 add_executable(test_three_functions cpp/test_three_functions.cpp)
 target_link_libraries(test_three_functions PRIVATE KeplerConversions GTest::gtest_main)
+
+add_executable(test_numerical_propagation cpp/test_numerical_propagation.cpp)
+target_compile_features(test_numerical_propagation PRIVATE cxx_std_20)
+target_link_libraries(test_numerical_propagation PRIVATE KeplerConversions GTest::gtest_main)
+gtest_discover_tests(test_numerical_propagation)

@@ -11,6 +11,6 @@ struct KeplerElements {
 };
 
 struct Cartesian{
-    Eigen::Vector3d v;
     Eigen::Vector3d r;
+    Eigen::Vector3d v;
 };
