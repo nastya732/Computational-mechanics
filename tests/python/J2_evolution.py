@@ -9,6 +9,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import Kepler
 
+
 mu = 3.986004418e14      # м^3/с^2
 Re = 6378137.0           # м
 J2 = 1.08263e-3          # вторая зональная гармоника (J2 = 0 даст чисто кеплерово движение)

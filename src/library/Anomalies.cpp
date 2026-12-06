@@ -1,6 +1,7 @@
 #include "Anomalies.hpp"
 #include <cmath>
 #include <limits>
+#include <numbers>
 
 double TrueToEccentricAnomaly(double nu_0, double e) {
     return std::atan2(std::sin(nu_0) * std::sqrt(1.0 - e * e), e + std::cos(nu_0));
@@ -18,16 +19,17 @@ double PropagateMeanAnomaly(double M0, double a, double mu, double t0, double t)
 
 
 double MeanToEccentricAnomaly(double M, double e, double tol, int maxIter) {
-    constexpr double pi    = 3.14159265358979323846;
+    constexpr double pi    = std::numbers::pi;
     constexpr double twoPi = 2.0 * pi;
 
     M = std::fmod(M, twoPi);
     if (M < 0) M += twoPi;                    // приводим M к [0, 2π)
 
-    double E = (M > pi) ? M - e : M + e;      // начальное приближение 
+    double E = (M > pi) ? M - e : M + e;      // начальное приближение
     for (int k = 0; k < maxIter; ++k) {
-        double dE = (E - e * std::sin(E) - M) / (1.0 - e * std::cos(E));
-        if (std::abs(dE) <= tol * std::max(1.0, std::abs(E))) break;
+        const double dE = (E - e * std::sin(E) - M) / (1.0 - e * std::cos(E));
+        E -= dE;                              // шаг Ньютона
+        if (std::abs(dE) <= tol) break;
     }
     return E;
 }
