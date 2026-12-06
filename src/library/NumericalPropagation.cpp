@@ -54,7 +54,6 @@ TrajectoryData IntegrateJ2(const Cartesian& state0, const double dt, const doubl
     const KeplerElements kep0 = RVToKepler(state0, mu);
     const double T = 2.0 * std::numbers::pi * std::sqrt(kep0.a * kep0.a * kep0.a / mu);
 
-    // Число шагов на заданное число витков (int отбрасывает дробную часть, как int(...) в Python)
     const int num_steps = static_cast<int>(num_orbits * T / dt);
 
     TrajectoryData data;
@@ -64,7 +63,6 @@ TrajectoryData IntegrateJ2(const Cartesian& state0, const double dt, const doubl
     data.elements.reserve(num_steps + 1);
     data.energy.reserve(num_steps + 1);
 
-    // Начальное состояние: y0 = (r0, v0), время отсчитываем от нуля
     Vector6d y;
     y << state0.r, state0.v;
     double t = 0.0;
