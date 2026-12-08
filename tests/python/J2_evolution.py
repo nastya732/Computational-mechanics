@@ -20,9 +20,9 @@ e0 = 0.5                 # при e = 0.9 радиус перигея 1500 км 
 kep0 = Kepler.KeplerElements()
 kep0.a = a0
 kep0.e = e0
-kep0.i = np.radians(97.4)
-kep0.RAAN = np.radians(0.0)
-kep0.w = np.radians(90.0)
+kep0.i = np.radians(51.6)
+kep0.RAAN = np.radians(45.0)
+kep0.w = np.radians(270.0)
 kep0.nu = np.radians(0.0)         # стартуем ровно из перигея
 
 print(f"Задана орбита: a = {a0 / 1000:.0f} км, e = {e0:.4f}, "
@@ -31,7 +31,7 @@ print(f"Задана орбита: a = {a0 / 1000:.0f} км, e = {e0:.4f}, "
 state0 = Kepler.KeplerToRV(kep0, mu)
 
 dt = 10.0
-num_orbits = 50
+num_orbits = 3
 
 print(f"Запуск интегрирования на {num_orbits} витков...")
 traj = Kepler.IntegrateJ2(state0, dt, num_orbits, mu, J2, Re)

@@ -59,8 +59,7 @@ NB_MODULE(Kepler, m) {
         .def_rw("nu", &KeplerElements::nu)
         .def("__repr__", &FormatKeplerElements);
 
-    // Порядок аргументов (r, v) такой же, как порядок полей в struct Cartesian.
-    // Надёжнее вызывать по именам: Cartesian(r=..., v=...)
+
     nb::class_<Cartesian>(m, "Cartesian")
         .def(nb::init<>())
         .def("__init__",
